@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add a New Job Posting</title>
+    <!-- Use Tailwind CSS for a clean and responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-2xl">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Create a New Job Posting</h1>
+        <form id="jobForm" class="space-y-6">
+            <!-- Job Title -->
+            <div>
+                <label for="title" class="block text-sm font-medium text-gray-700">Job Title</label>
+                <input type="text" id="title" name="title" required
+                       class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm">
+            </div>
+
+            <!-- Company Name -->
+            <div>
+                <label for="company" class="block text-sm font-medium text-gray-700">Company Name</label>
+                <input type="text" id="company" name="company" required
+                       class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm">
+            </div>
+
+            <!-- Location -->
+            <div>
+                <label for="location" class="block text-sm font-medium text-gray-700">Location</label>
+                <input type="text" id="location" name="location"
+                       class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm">
+            </div>
+            
+            <!-- Job Type -->
+            <div>
+                <label for="type" class="block text-sm font-medium text-gray-700">Job Type</label>
+                <select id="type" name="type"
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm">
+                    <option value="Full-time">Full-time</option>
+                    <option value="Part-time">Part-time</option>
+                    <option value="Contract">Contract</option>
+                    <option value="Internship">Internship</option>
+                </select>
+            </div>
+
+            <!-- Experience -->
+            <div>
+                <label for="experience" class="block text-sm font-medium text-gray-700">Experience</label>
+                <input type="text" id="experience" name="experience"
+                       class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm">
+            </div>
+
+            <!-- Salary -->
+            <div>
+                <label for="salary" class="block text-sm font-medium text-gray-700">Salary</label>
+                <input type="number" id="salary" name="salary"
+                       class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm">
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
+                <textarea id="description" name="description" rows="3"
+                          class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm"></textarea>
+            </div>
+            
+            <!-- Requirements -->
+            <div>
+                <label for="requirements" class="block text-sm font-medium text-gray-700">Requirements</label>
+                <textarea id="requirements" name="requirements" rows="3"
+                          class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm"></textarea>
+            </div>
+
+            <!-- Responsibilities -->
+            <div>
+                <label for="responsibilities" class="block text-sm font-medium text-gray-700">Responsibilities</label>
+                <textarea id="responsibilities" name="responsibilities" rows="3"
+                          class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm"></textarea>
+            </div>
+
+            <div id="message" class="text-center text-sm font-medium my-4"></div>
+
+            <button type="submit" class="w-full bg-purple-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-purple-700 transition-colors">
+                Add Job
+            </button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('jobForm').addEventListener('submit', async function(event) {
+            event.preventDefault(); // Prevent the default form submission
+
+            const form = event.target;
+            const formData = new FormData(form);
+            const jobData = Object.fromEntries(formData.entries());
+
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = 'Adding job...';
+            messageDiv.className = 'text-center text-sm font-medium text-blue-600 my-4';
+
+            try {
+                // Send the data to your backend API
+                const response = await fetch('http://localhost:3001/api/jobs', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(jobData),
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    messageDiv.textContent = 'Job added successfully!';
+                    messageDiv.className = 'text-center text-sm font-medium text-green-600 my-4';
+                    form.reset(); // Clear the form
+                } else {
+                    messageDiv.textContent = `Error: ${result.error || response.statusText}`;
+                    messageDiv.className = 'text-center text-sm font-medium text-red-600 my-4';
+                    console.error('Failed to add job:', result);
+                }
+            } catch (error) {
+                messageDiv.textContent = 'Network error. Please check if the backend server is running.';
+                messageDiv.className = 'text-center text-sm font-medium text-red-600 my-4';
+                console.error('Network error:', error);
+            }
+        });
+    </script>
+</body>
+</html>
