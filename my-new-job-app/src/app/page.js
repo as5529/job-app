@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 
-// Mock data for job postings.
-// The salary is kept as a number for filtering, and we'll format it for display.
+
 const mockJobPostings = [
   {
     id: 1,
@@ -124,10 +123,8 @@ const mockJobPostings = [
   },
 ];
 
-// Main App component for the job board
-export default function App() {
-  // We're initializing jobPostings directly with the mock data,
-  // so we don't need to fetch it or handle a loading state.
+
+export default function Page() {
   const [jobPostings, setJobPostings] = useState(mockJobPostings);
   
   const [filters, setFilters] = useState({
@@ -148,11 +145,20 @@ export default function App() {
     } else {
       document.body.style.overflow = 'unset';
     }
-    // Cleanup function to reset body overflow when the component unmounts
     return () => {
       document.body.style.overflow = 'unset';
     };
   }, [showJobModal]);
+  
+
+  useEffect(() => {
+    if (filters.minSalary > filters.maxSalary) {
+      setFilters(prevFilters => ({
+        ...prevFilters,
+        minSalary: prevFilters.maxSalary,
+      }));
+    }
+  }, [filters.minSalary, filters.maxSalary]);
 
   // Function to add a new job posting.
   const addJobPosting = (newJob) => {
@@ -187,6 +193,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-gray-100 font-sans text-gray-800">
+      {/* Tailwind CSS CDN, necessary for this single-file example */}
       <script src="https://cdn.tailwindcss.com"></script>
       <Navbar onPostJob={() => setShowJobModal(true)} />
       <main className="container mx-auto p-4 md:p-8">
@@ -410,13 +417,19 @@ const JobPostModal = ({ onClose, onPublish }) => {
   };
 
   const handlePublish = () => {
+    // Basic validation to prevent publishing an empty job
+    if (!formData.title || !formData.company) {
+      alert("Please fill out at least the Job Title and Company Name.");
+      return;
+    }
+    
     const newJob = {
         title: formData.title,
         company: formData.company,
-        location: formData.location,
+        location: formData.location || 'Remote', 
         type: formData.type,
         experience: formData.experience,
-        salary: parseInt(formData.salary, 10), // Use single salary input
+        salary: parseInt(formData.salary, 10) || 0, 
         description: formData.description,
         requirements: formData.requirements,
         responsibilities: formData.responsibilities,
@@ -427,7 +440,7 @@ const JobPostModal = ({ onClose, onPublish }) => {
   };
   
   const handleSaveDraft = () => {
-    // Logic to save as a draft.
+    
     console.log('Saving draft:', formData);
     onClose();
   };
